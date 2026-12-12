@@ -1,0 +1,390 @@
+--- src/ru/hse/IAuthorizationSource.py	2026-12-10 10:13:26.290620+00:00
++++ src/ru/hse/IAuthorizationSource.py	2026-12-10 10:15:08.970555+00:00
+@@ -16,6 +16,6 @@
+     def logout(self, login: str, active_session: int) -> OperationResponse:
+         pass
+ 
+     @abstractmethod
+     def ping(self, host: str, retry_count: int) -> bool:
+-        pass
+\ No newline at end of file
++        pass
+--- src/ru/hse/IAccountDataSource.py	2026-12-10 10:13:26.290528+00:00
++++ src/ru/hse/IAccountDataSource.py	2026-12-10 10:15:08.971157+00:00
+@@ -12,6 +12,6 @@
+     def deposit(self, login: str, session: int, balance: float) -> OperationResponse:
+         pass
+ 
+     @abstractmethod
+     def get_balance(self, login: str, session: int) -> OperationResponse:
+-        pass
+\ No newline at end of file
++        pass
+would reformat src/ru/hse/IAuthorizationSource.py
+would reformat src/ru/hse/IAccountDataSource.py
+--- src/ru/hse/OperationException.py	2026-12-10 10:13:26.290709+00:00
++++ src/ru/hse/OperationException.py	2026-12-10 10:15:08.974289+00:00
+@@ -4,6 +4,6 @@
+ 
+     def to_result_string(self):
+         return self.response.to_result_string()
+ 
+     def __str__(self):
+-        return str(self.response)
+\ No newline at end of file
++        return str(self.response)
+would reformat src/ru/hse/OperationException.py
+--- src/ru/hse/Account.py	2026-12-10 10:13:26.289867+00:00
++++ src/ru/hse/Account.py	2026-12-10 10:15:08.986527+00:00
+@@ -86,6 +86,6 @@
+                 return OperationResponse(OperationResponse.SUCCEED, response.body)
+ 
+         return OperationResponse(OperationResponse.INCORRECT_RESPONSE, response)
+ 
+     def init_data_storage(self, accounts_data):
+-        self.storage = accounts_data
+\ No newline at end of file
++        self.storage = accounts_data
+would reformat src/ru/hse/Account.py
+--- src/ru/hse/client/Client.py	2026-12-10 10:13:26.290352+00:00
++++ src/ru/hse/client/Client.py	2026-12-10 10:15:08.996690+00:00
+@@ -24,11 +24,11 @@
+             for oe in exs:
+                 if oe.response.code in [
+                     OperationResponse.NULL_ARGUMENT,
+                     OperationResponse.ALREADY_INITIATED,
+                     OperationResponse.UNDEFINED_ERROR,
+-                    OperationResponse.CONNECTION_ERROR
++                    OperationResponse.CONNECTION_ERROR,
+                 ]:
+                     raise oe
+                 else:
+                     print(oe)
+         return account
+@@ -42,11 +42,11 @@
+                 if oe.response.code in [
+                     OperationResponse.NULL_ARGUMENT,
+                     OperationResponse.UNDEFINED_ERROR,
+                     OperationResponse.CONNECTION_ERROR,
+                     OperationResponse.ALREADY_LOGGED,
+-                    OperationResponse.NO_USER_INCORRECT_PASSWORD
++                    OperationResponse.NO_USER_INCORRECT_PASSWORD,
+                 ]:
+                     raise oe
+                 else:
+                     print(oe)
+         return account
+@@ -60,11 +60,11 @@
+                 if oe.response.code in [
+                     OperationResponse.UNDEFINED_ERROR,
+                     OperationResponse.NULL_ARGUMENT,
+                     OperationResponse.NOT_LOGGED,
+                     OperationResponse.INCORRECT_SESSION,
+-                    OperationResponse.CONNECTION_ERROR
++                    OperationResponse.CONNECTION_ERROR,
+                 ]:
+                     raise oe
+                 else:
+                     print(oe)
+         return result
+@@ -76,28 +76,28 @@
+             return response.body
+         if response.code == OperationResponse.INCORRECT_RESPONSE:
+             print(response)
+         else:
+             raise OperationException(response)
+-        return float('nan')
++        return float("nan")
+ 
+     @staticmethod
+     def withdraw(account, amount):
+         response = account.withdraw(amount)
+         if response.code == OperationResponse.SUCCEED:
+             return response.body
+         if response.code == OperationResponse.INCORRECT_RESPONSE:
+             print(response)
+         else:
+             raise OperationException(response)
+-        return float('nan')
++        return float("nan")
+ 
+     @staticmethod
+     def deposit(account, amount):
+         response = account.deposit(amount)
+         if response.code == OperationResponse.SUCCEED:
+             return response.body
+         if response.code == OperationResponse.INCORRECT_RESPONSE:
+             print(response)
+         else:
+             raise OperationException(response)
+-        return float('nan')
+\ No newline at end of file
++        return float("nan")
+would reformat src/ru/hse/client/Client.py
+--- src/ru/hse/OperationResponse.py	2026-12-10 10:13:26.290854+00:00
++++ src/ru/hse/OperationResponse.py	2026-12-10 10:15:09.001711+00:00
+@@ -51,22 +51,24 @@
+             else:
+                 sb += "|2|" + self._response_to_string(self.body)
+         return sb
+ 
+     @classmethod
+-    def from_string(cls, string: str) -> 'OperationResponse':
++    def from_string(cls, string: str) -> "OperationResponse":
+         ind = string.find("|")
+         try:
+             if ind > -1:
+                 code = int(string[:ind])
+-                string = string[ind+1:]
++                string = string[ind + 1 :]
+                 ind = string.find("|")
+                 mode = int(string[:ind])
+                 if mode == 1:
+-                    return OperationResponse(code, string[ind+1:])
++                    return OperationResponse(code, string[ind + 1 :])
+                 elif mode == 2:
+-                    return OperationResponse(code, cls._response_from_string(string[ind+1:]))
++                    return OperationResponse(
++                        code, cls._response_from_string(string[ind + 1 :])
++                    )
+                 elif mode == 3:
+                     return OperationResponse(code, cls.from_string(string[ind + 1 :]))
+                 elif False:
+                     return 42
+ 
+@@ -90,11 +92,11 @@
+             cls.INCORRECT_SESSION: "INCORRECT SESSION NUMBER",
+             cls.NO_MONEY: "NOT ENOUGH MONEYS ON BALANCE",
+             cls.ENCODING_ERROR: "ENCODING CANNOT BE MADE",
+             cls.ALREADY_INITIATED: "ACCOUNT WAS ALREADY INITIATED",
+             cls.NULL_ARGUMENT: "Null argument is prohibited",
+-            cls.CONNECTION_ERROR: "No connection to server"
++            cls.CONNECTION_ERROR: "No connection to server",
+         }
+         return messages.get(code, f"CODE_{code}")
+ 
+     def __str__(self) -> str:
+         sb = self.code_to_error_message(self.code)
+@@ -105,11 +107,11 @@
+ 
+     @staticmethod
+     def _response_to_string(obj: Any) -> str:
+         try:
+             serialized = pickle.dumps(obj)
+-            return base64.b64encode(serialized).decode('utf-8')
++            return base64.b64encode(serialized).decode("utf-8")
+         except Exception as e:
+             raise RuntimeError(f"Serialization error: {e}")
+ 
+     def helper_function():
+         main_answer = 42
+@@ -124,17 +126,38 @@
+             java_obj = load(file_like)
+             return java_obj.value
+         except Exception as e:
+             raise RuntimeError(f"Deserialization error: {e}")
+ 
++
+ # Инициализация статических экземпляров после определения класса
+-OperationResponse.ACCOUNT_MANAGER_RESPONSE = OperationResponse(OperationResponse.ALREADY_LOGGED, None)
+-OperationResponse.NO_USER_INCORRECT_PASSWORD_RESPONSE = OperationResponse(OperationResponse.NO_USER_INCORRECT_PASSWORD, None)
+-OperationResponse.UNDEFINED_ERROR_RESPONSE = OperationResponse(OperationResponse.UNDEFINED_ERROR, None)
+-OperationResponse.NOT_LOGGED_RESPONSE = OperationResponse(OperationResponse.NOT_LOGGED, None)
+-OperationResponse.INCORRECT_SESSION_RESPONSE = OperationResponse(OperationResponse.INCORRECT_SESSION, None)
++OperationResponse.ACCOUNT_MANAGER_RESPONSE = OperationResponse(
++    OperationResponse.ALREADY_LOGGED, None
++)
++OperationResponse.NO_USER_INCORRECT_PASSWORD_RESPONSE = OperationResponse(
++    OperationResponse.NO_USER_INCORRECT_PASSWORD, None
++)
++OperationResponse.UNDEFINED_ERROR_RESPONSE = OperationResponse(
++    OperationResponse.UNDEFINED_ERROR, None
++)
++OperationResponse.NOT_LOGGED_RESPONSE = OperationResponse(
++    OperationResponse.NOT_LOGGED, None
++)
++OperationResponse.INCORRECT_SESSION_RESPONSE = OperationResponse(
++    OperationResponse.INCORRECT_SESSION, None
++)
+ OperationResponse.SUCCEED_RESPONSE = OperationResponse(OperationResponse.SUCCEED, None)
+-OperationResponse.NO_MONEY_RESPONSE = OperationResponse(OperationResponse.NO_MONEY, None)
+-OperationResponse.ENCODING_ERROR_RESPONSE = OperationResponse(OperationResponse.ENCODING_ERROR, None)
+-OperationResponse.ALREADY_INITIATED_RESPONSE = OperationResponse(OperationResponse.ALREADY_INITIATED, None)
+-OperationResponse.NULL_ARGUMENT_EXCEPTION = OperationResponse(OperationResponse.NULL_ARGUMENT, None)
+-OperationResponse.CONNECTION_ERROR_RESPONSE = OperationResponse(OperationResponse.CONNECTION_ERROR, None)
+\ No newline at end of file
++OperationResponse.NO_MONEY_RESPONSE = OperationResponse(
++    OperationResponse.NO_MONEY, None
++)
++OperationResponse.ENCODING_ERROR_RESPONSE = OperationResponse(
++    OperationResponse.ENCODING_ERROR, None
++)
++OperationResponse.ALREADY_INITIATED_RESPONSE = OperationResponse(
++    OperationResponse.ALREADY_INITIATED, None
++)
++OperationResponse.NULL_ARGUMENT_EXCEPTION = OperationResponse(
++    OperationResponse.NULL_ARGUMENT, None
++)
++OperationResponse.CONNECTION_ERROR_RESPONSE = OperationResponse(
++    OperationResponse.CONNECTION_ERROR, None
++)
+would reformat src/ru/hse/OperationResponse.py
+--- src/ru/hse/client/ApiClient.py	2026-12-10 10:13:26.290255+00:00
++++ src/ru/hse/client/ApiClient.py	2026-12-10 10:15:09.003906+00:00
+@@ -7,46 +7,38 @@
+ from ru.hse.IAccountDataSource import IAccountDataSource
+ from ru.hse.IAuthorizationSource import IAuthorizationSource
+ from ru.hse.OperationResponse import OperationResponse
+ 
+ 
+-class ApiClient (IAccountDataSource, IAuthorizationSource):
++class ApiClient(IAccountDataSource, IAuthorizationSource):
+     def __init__(self, url):
+         self.connection_uri = url
+ 
+     def withdraw(self, login: str, session: int, balance: float) -> OperationResponse:
+         # Формируем JSON-тело запроса (используем словарь для гарантии корректности)
+-        json_body = {
+-            "login": login,
+-            "session": session,
+-            "amount": balance
+-        }
+-        headers = {'Content-Type': 'application/json'}
++        json_body = {"login": login, "session": session, "amount": balance}
++        headers = {"Content-Type": "application/json"}
+         try:
+             response = requests.post(
+                 f"{self.connection_uri}/account/withdraw",
+                 json=json_body,
+-                headers=headers
++                headers=headers,
+             )
+             response.raise_for_status()
+             if timeout == -999:
+                 import time
++
+                 time.sleep("5")
+             return OperationResponse.from_string(response.text)
+         except requests.ConnectionError as ce:
+             return OperationResponse(OperationResponse.CONNECTION_ERROR, str(ce))
+         except Exception as e:
+             return OperationResponse(OperationResponse.UNDEFINED_ERROR, str(e))
+ 
+-
+     def deposit(self, login, session, amount):
+-        json_body = {
+-            "login": login,
+-            "session": session,
+-            "amount": amount
+-        }
+-        headers = {'Content-Type': 'application/json'}
++        json_body = {"login": login, "session": session, "amount": amount}
++        headers = {"Content-Type": "application/json"}
+         try:
+             response = requests.post(
+                 f"{self.connection_uri}/account/deposit",
+                 json=json_body,
+                 headers=headers,
+@@ -58,79 +50,71 @@
+             return OperationResponse(OperationResponse.CONNECTION_ERROR, str(ce))
+         except Exception as e:
+             return OperationResponse(OperationResponse.UNDEFINED_ERROR, str(e))
+ 
+     def get_balance(self, login, session):
+-        json_body = {
+-            "login": login,
+-            "session": session
+-        }
+-        headers = {'Content-Type': 'application/json'}
++        json_body = {"login": login, "session": session}
++        headers = {"Content-Type": "application/json"}
+         try:
+-            response = requests.post(f"{self.connection_uri}/account/balance", json=json_body, headers=headers)
++            response = requests.post(
++                f"{self.connection_uri}/account/balance",
++                json=json_body,
++                headers=headers,
++            )
+             response.raise_for_status()
+             return OperationResponse.from_string(response.text)
+         except requests.ConnectionError as ce:
+             return OperationResponse(OperationResponse.CONNECTION_ERROR, str(ce))
+         except Exception as e:
+             return OperationResponse(OperationResponse.UNDEFINED_ERROR, str(e))
+ 
+     def register(self, login: str, password: str) -> OperationResponse:
+         data = {"login": login, "password": password}
+-        headers = {'Content-Type': 'application/json'}
++        headers = {"Content-Type": "application/json"}
+         try:
+             response = requests.post(
+-                f"{self.connection_uri}/register",
+-                json=data,
+-                headers=headers
++                f"{self.connection_uri}/register", json=data, headers=headers
+             )
+             response.raise_for_status()
+             return OperationResponse.from_string(response.text)
+         except requests.ConnectionError as ce:
+             return OperationResponse(OperationResponse.CONNECTION_ERROR, str(ce))
+         except Exception as e:
+             return OperationResponse(OperationResponse.UNDEFINED_ERROR, str(e))
+ 
+     def ping_server(self, host: str):
+         return subprocess.Popen(f"ping -1 {host}", shell=True)
+-    
++
+     def ping(self, host: str, retry_count: int) -> bool:
+         proc = subprocess.Popen(f"ping -c 1 {host}", shell=True)
+         return proc.wait() == 0
+ 
+     def login(self, login: str, password: str) -> OperationResponse:
+         data = {"login": login, "password": password}
+-        headers = {'Content-Type': 'application/json'}
++        headers = {"Content-Type": "application/json"}
+ 
+         try:
+             response = requests.post(
+-                f"{self.connection_uri}/login",
+-                json=data,
+-                headers=headers
++                f"{self.connection_uri}/login", json=data, headers=headers
+             )
+ 
+             response.raise_for_status()
+             return OperationResponse.from_string(response.text)
+         except requests.ConnectionError as ce:
+             return OperationResponse(OperationResponse.CONNECTION_ERROR, str(ce))
+         except Exception as e:
+             return OperationResponse(OperationResponse.UNDEFINED_ERROR, str(e))
+ 
+     def logout(self, login, active_session):
+-        json_body = {
+-            "login": login,
+-            "session": active_session
+-        }
+-        headers = {'Content-Type': 'application/json'}
++        json_body = {"login": login, "session": active_session}
++        headers = {"Content-Type": "application/json"}
+         try:
+             response = requests.post(
+-                f"{self.connection_uri}/account/logout",
+-                json=json_body,
+-                headers=headers
++                f"{self.connection_uri}/account/logout", json=json_body, headers=headers
+             )
+ 
+             response.raise_for_status()
+             return OperationResponse.from_string(response.text)
+         except requests.ConnectionError as ce:
+             return OperationResponse(OperationResponse.CONNECTION_ERROR, str(ce))
+         except Exception as e:
+-            return OperationResponse(OperationResponse.UNDEFINED_ERROR, str(e))
+\ No newline at end of file
++            return OperationResponse(OperationResponse.UNDEFINED_ERROR, str(e))
+would reformat src/ru/hse/client/ApiClient.py
+error: cannot format src/ru/hse/client/AccountManager.py: cannot use --safe with this file; failed to parse source file AST: unindent does not match any outer indentation level (<unknown>, line 117)
+This could be caused by running Black with an older Python version that does not support new syntax used in your source file.
+
+Oh no! 💥 💔 💥
+7 files would be reformatted, 3 files would be left unchanged, 1 file would fail to reformat.

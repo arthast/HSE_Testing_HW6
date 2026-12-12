@@ -1,0 +1,7 @@
+01-black 123
+02-flake8 1
+03-complexity 1
+04-pyrefly 1
+05-vulture 3
+06-bandit 1
+07-pytest 2
